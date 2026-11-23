@@ -26,7 +26,6 @@ if __name__ == "__main__":
     scanner = I2CScanner("ftdi://ftdi:2232:FT83HH4I/1")
     scanner.configure(frequency=100E3)  # Configure the I2C controller at 100 kHz
     try:
-        scanner.scan()  # Scan the I2C bus for devices
         whoami = read_whoami(scanner)  # Read the WHOAMI register from the STTS22H sensor
         if whoami == DEFAULT_WHOAMI_VALUE:
             logger.info("PASS: WHOAMI value matches the expected value.")

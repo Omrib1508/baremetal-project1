@@ -3,6 +3,7 @@
 from i2c_scan import I2CScanner
 from read_whoami import read_whoami
 import logging
+import time
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -23,7 +24,7 @@ WHOAMI_DEFAULT_VALUE = 0xA0  # Expected WHOAMI value for the STTS22H sensor
 CTRL_ONE_SHOT = 1 << 0
 CTRL_IF_ADD_INC = 1 << 3
 
-STATUS_BUSY_BIT = 0  # Bit position for the busy status in the STATUS register
+STATUS_BUSY_BIT = 1 << 0  # Bit position for the busy status in the STATUS register
 
 
 def read_register(scanner, register_address, num_bytes):
@@ -66,11 +67,11 @@ def set_ctrl_bits(scanner, mask):
 
 def wait_until_busy_clear(scanner, timeout=1.0):
     """ Wait until the busy bit in the status register clears or until timeout. """
-    import time
     start_time = time.monotonic()
     while time.monotonic() - start_time < timeout:
         status = read_register(scanner, STATUS_REGISTER, 1)
-        if status and (status[0] & (1 << STATUS_BUSY_BIT) == 0):
+        logger.debug(f"Status register value: 0x{status[0]:02X}" if status else "Failed to read status register.")
+        if status and (status[0] & STATUS_BUSY_BIT == 0):
             return True
         time.sleep(0.01)  # Sleep for 10 ms before checking again
     logger.warning("Timeout waiting for busy to clear.")
@@ -80,6 +81,9 @@ def wait_until_busy_clear(scanner, timeout=1.0):
 def init_sensor(scanner):
     """ Verify WHOAMI and enable auto-increment mode in the CTRL register, once. """
     whoami = read_whoami(scanner)
+    if whoami is None:
+        logger.error("Failed to read WHOAMI register.")
+        return False
     if whoami != WHOAMI_DEFAULT_VALUE:
         logger.error(f"Unexpected WHOAMI value: 0x{whoami:02X}")
         return False
@@ -130,11 +134,13 @@ if __name__ == "__main__":
         if not init_sensor(scanner):
             exit(1)
 
-        result = read_temperature(scanner)  # Read the temperature from the STTS22H sensor
-        if result is not None:
-            temp_l, temp_h = result
-            celsius = convert_to_celsius(temp_l, temp_h)
-            logger.info(f"Temperature: {celsius:.2f} C")
+        for _ in range(10):  # Read temperature 10 times
+            result = read_temperature(scanner)  # Read the temperature from the STTS22H sensor
+            if result is not None:
+                temp_l, temp_h = result
+                celsius = convert_to_celsius(temp_l, temp_h)
+                logger.info(f"Temperature: {celsius:.2f} C")
+                time.sleep(1)  # Wait for 1 second before the next reading
         else:
             logger.error("Failed to read temperature.")
     finally:
