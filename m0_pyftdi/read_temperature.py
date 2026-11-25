@@ -141,7 +141,7 @@ if __name__ == "__main__":
                 celsius = convert_to_celsius(temp_l, temp_h)
                 logger.info(f"Temperature: {celsius:.2f} C")
                 time.sleep(1)  # Wait for 1 second before the next reading
-        else:
-            logger.error("Failed to read temperature.")
+            else:
+                logger.error("Failed to read temperature.")
     finally:
         scanner.terminate()  # Ensure the I2C controller is terminated to free up resources
