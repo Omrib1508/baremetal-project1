@@ -22,10 +22,9 @@ int mock_i2c_init(mock_i2c_dev_t *dev) {
 /* See mock_i2c.h for function documentation */
 int mock_i2c_read(void *ctx, uint8_t addr, uint8_t reg, uint8_t *data, size_t len) {
     mock_i2c_dev_t *dev = (mock_i2c_dev_t *)ctx;
-    size_t i;
-    (void)addr; // Suppress unused variable warning
-    (void)reg; // Suppress unused variable warning
 
+    (void)addr; // Suppress unused variable warning
+   
     if (dev == NULL || data == NULL) {
         return -1; // Error: null pointer
     }
@@ -35,9 +34,9 @@ int mock_i2c_read(void *ctx, uint8_t addr, uint8_t reg, uint8_t *data, size_t le
         dev->fail_next_read = 0; // Reset the fail flag
         return -1; // Simulate read failure
     }
-    for (i = 0; i < len; i++) {
-        if (i < dev->num_registers) {
-            data[i] = dev->registers[i]; // Return mock register value
+    for (size_t i = 0; i < len; i++) {
+        if (reg + i < dev->num_registers) {
+            data[i] = dev->registers[reg + i]; // Return mock register value
         } else {
             data[i] = 0xFF; // Return default value for out-of-bounds
         }
@@ -47,9 +46,8 @@ int mock_i2c_read(void *ctx, uint8_t addr, uint8_t reg, uint8_t *data, size_t le
 
 int mock_i2c_write(void *ctx, uint8_t addr, uint8_t reg, const uint8_t *data, size_t len) {
     mock_i2c_dev_t *dev = (mock_i2c_dev_t *)ctx;
-    size_t i;
+
     (void)addr; // Suppress unused variable warning
-    (void)reg; // Suppress unused variable warning
 
     if (dev == NULL || data == NULL) {
         return -1; // Error: null pointer
@@ -60,9 +58,9 @@ int mock_i2c_write(void *ctx, uint8_t addr, uint8_t reg, const uint8_t *data, si
         dev->fail_next_write = 0; // Reset the fail flag
         return -1; // Simulate write failure
     }
-    for (i = 0; i < len; i++) {
+    for (size_t i = 0; i < len; i++) {
         if (i < dev->num_registers) {
-            dev->registers[i] = data[i]; // Update mock register value
+            dev->registers[reg + i] = data[i]; // Update mock register value
         }
     }
     return 0;
