@@ -59,7 +59,7 @@ int mock_i2c_write(void *ctx, uint8_t addr, uint8_t reg, const uint8_t *data, si
         return -1; // Simulate write failure
     }
     for (size_t i = 0; i < len; i++) {
-        if (i < dev->num_registers) {
+        if (reg + i < dev->num_registers) {
             dev->registers[reg + i] = data[i]; // Update mock register value
         }
     }
