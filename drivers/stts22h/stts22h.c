@@ -2,6 +2,7 @@
 Author: Omri Ben-Shahar
 Date: 2026-11-26
 Description: Implementation for the STTS22H temperature sensor driver */
+
 #include "stts22h.h"
 
 #define STTS22H_WHOAMI_REG 0x01

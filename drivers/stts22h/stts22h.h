@@ -1,4 +1,5 @@
-/* STTS22H Temperature Sensor Driver */
+/* STTS22H Temperature Sensor Driver header file */
+
 #ifndef STTS22H_H
 #define STTS22H_H
 
