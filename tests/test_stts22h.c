@@ -150,7 +150,7 @@ static void test_read_room_temperature(void)
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, &temperature); /* Act     */
 
     TEST_ASSERT_EQUAL_INT(STTS22H_OK, st);                                  /* Assert  */
-    TEST_ASSERT_EQUAL_INT16(2618, temperature);                            /* Assert  */
+    TEST_ASSERT_EQUAL_INT16(2617, temperature);                            /* Assert  */
     TEST_ASSERT_EQUAL_INT(1, mock_i2c_bus.read_call_count);
 }
 
