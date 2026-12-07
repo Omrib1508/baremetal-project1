@@ -145,14 +145,13 @@ static void test_read_room_temperature(void)
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_L_REG] = 0x39;                          /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_H_REG] = 0x0A;                          /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     int16_t temperature;
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, &temperature); /* Act     */
 
     TEST_ASSERT_EQUAL_INT(STTS22H_OK, st);                                  /* Assert  */
     TEST_ASSERT_EQUAL_INT16(2617, temperature);                            /* Assert  */
-    TEST_ASSERT_EQUAL_INT(2, mock_i2c_bus.read_call_count);
+    TEST_ASSERT_EQUAL_INT(1, mock_i2c_bus.read_call_count);
 }
 
 static void test_read_negative_temperature(void)
@@ -160,14 +159,13 @@ static void test_read_negative_temperature(void)
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_L_REG] = 0x18;                          /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_H_REG] = 0xFC;                          /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     int16_t temperature;
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, &temperature); /* Act     */
 
     TEST_ASSERT_EQUAL_INT(STTS22H_OK, st);                                  /* Assert  */
     TEST_ASSERT_EQUAL_INT16(-1000, temperature);                           /* Assert  */
-    TEST_ASSERT_EQUAL_INT(2, mock_i2c_bus.read_call_count);
+    TEST_ASSERT_EQUAL_INT(1, mock_i2c_bus.read_call_count);
 }
 
 static void test_read_temperature_minimum_boundary(void)
@@ -175,14 +173,13 @@ static void test_read_temperature_minimum_boundary(void)
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_L_REG] = 0x00;                          /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_H_REG] = 0x00;                          /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     int16_t temperature;
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, &temperature); /* Act     */
 
     TEST_ASSERT_EQUAL_INT(STTS22H_OK, st);                                  /* Assert  */
     TEST_ASSERT_EQUAL_INT16(0, temperature);                                /* Assert  */
-    TEST_ASSERT_EQUAL_INT(2, mock_i2c_bus.read_call_count);
+    TEST_ASSERT_EQUAL_INT(1, mock_i2c_bus.read_call_count);
 }
 
 static void test_read_temperature_maximum_boundary(void)
@@ -190,14 +187,13 @@ static void test_read_temperature_maximum_boundary(void)
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_L_REG] = 0xFF;                          /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_H_REG] = 0xFF;                          /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     int16_t temperature;
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, &temperature); /* Act     */
 
     TEST_ASSERT_EQUAL_INT(STTS22H_OK, st);                                  /* Assert  */
     TEST_ASSERT_EQUAL_INT16(-1, temperature);                           /* Assert  */
-    TEST_ASSERT_EQUAL_INT(2, mock_i2c_bus.read_call_count);
+    TEST_ASSERT_EQUAL_INT(1, mock_i2c_bus.read_call_count);
 }
 
 static void test_read_temperature_read_call_count(void)
@@ -205,13 +201,12 @@ static void test_read_temperature_read_call_count(void)
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_L_REG] = 0x39;                          /* Arrange */
     mock_registers[STTS22H_TEMP_OUT_H_REG] = 0x0A;                          /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     int16_t temperature;
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, &temperature); /* Act     */
 
     TEST_ASSERT_EQUAL_INT(STTS22H_OK, st);                                  /* Assert  */
-    TEST_ASSERT_EQUAL_INT(2, mock_i2c_bus.read_call_count);                 /* Assert  */
+    TEST_ASSERT_EQUAL_INT(1, mock_i2c_bus.read_call_count);                 /* Assert  */
 }
 
 static void test_read_temperature_bus_error(void)
@@ -240,7 +235,6 @@ static void test_status_true_when_busy_bit_set(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_STATUS_REG] = 0x01;                              /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     bool is_busy;
     stts22h_status_t st = stts22h_is_busy(&stts22h_dev, &is_busy);          /* Act     */
@@ -253,7 +247,6 @@ static void test_status_false_when_busy_bit_clear(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_STATUS_REG] = 0x06;                              /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     bool is_busy;
     stts22h_status_t st = stts22h_is_busy(&stts22h_dev, &is_busy);          /* Act     */
@@ -266,7 +259,6 @@ static void test_status_true_when_low_limit_exceeded(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_STATUS_REG] = 0x04;                              /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     bool is_exceeded;
     stts22h_status_t st = stts22h_is_low_limit_exceeded(&stts22h_dev, &is_exceeded); /* Act     */
@@ -279,7 +271,6 @@ static void test_status_false_when_low_limit_not_exceeded(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_STATUS_REG] = 0x03;                              /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     bool is_exceeded;
     stts22h_status_t st = stts22h_is_low_limit_exceeded(&stts22h_dev, &is_exceeded); /* Act     */
@@ -292,7 +283,6 @@ static void test_status_true_when_high_limit_exceeded(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_STATUS_REG] = 0x02;                              /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     bool is_exceeded;
     stts22h_status_t st = stts22h_is_high_limit_exceeded(&stts22h_dev, &is_exceeded); /* Act     */
@@ -305,7 +295,6 @@ static void test_status_false_when_high_limit_not_exceeded(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     mock_registers[STTS22H_STATUS_REG] = 0x05;                              /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     bool is_exceeded;
     stts22h_status_t st = stts22h_is_high_limit_exceeded(&stts22h_dev, &is_exceeded); /* Act     */
