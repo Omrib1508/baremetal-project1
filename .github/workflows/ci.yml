@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+    hello:
+    runs-on: ubuntu-latest
+    steps:
+        - name: Get the code
+          uses: actions/checkout@v3
+
+        - name: Look around
+          run: |
+            echo "Hello from the runner"
+            uname -a
+            gcc --version
+            make --version
+            pwd
+            ls -al
