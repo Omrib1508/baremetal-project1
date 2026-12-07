@@ -5,17 +5,13 @@ on:
   pull_request:
 
 jobs:
-    hello:
+    unit-tests:
         runs-on: ubuntu-latest
         steps:
             - name: Get the code
               uses: actions/checkout@v6
             
-            - name: Look around
+            - name: Build and run unit tests
               run: |
-                echo "Hello from the runner"
-                uname -a
                 gcc --version
-                make --version
-                pwd
-                ls -al
+                make test
