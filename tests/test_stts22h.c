@@ -213,7 +213,6 @@ static void test_read_temperature_bus_error(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
     int16_t temperature = 0x5555; /* Initialize to a known value */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
     mock_i2c_bus.fail_next_read = 1;                                        /* Arrange */
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, &temperature); /* Act     */
 
@@ -224,7 +223,6 @@ static void test_read_temperature_bus_error(void)
 static void test_read_temperature_null_pointer(void)
 {
     mock_registers[STTS22H_WHOAMI_REG] = STTS22H_WHOAMI_DEFAULT_VALUE;      /* Arrange */
-    stts22h_init(&stts22h_dev);                                             /* Arrange */
 
     stts22h_status_t st = stts22h_read_temperature(&stts22h_dev, NULL);     /* Act     */
 
